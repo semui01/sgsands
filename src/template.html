@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marina Bay Sands - Procedural 3D</title>
+<style>
+:root{--fg:#f3efe8;--mut:rgba(243,239,232,.62);--glass:rgba(14,17,24,.52);--line:rgba(255,255,255,.14);--acc:#ffb35c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05070b;overflow:hidden;font-family:Inter,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;color:var(--fg)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#c:active{cursor:grabbing}
+#loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,#16202f 0%,#05070b 70%);transition:opacity .9s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader h1{font-weight:200;letter-spacing:.42em;font-size:clamp(20px,3.6vw,40px);margin:26px 0 8px;padding-left:.42em}
+#loader p{margin:0;color:var(--mut);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.ring{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:var(--acc);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;transition:opacity .5s}
+#hud.hidden{opacity:0}
+#brand{position:absolute;left:28px;top:24px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+#brand b{font-weight:300;letter-spacing:.34em;font-size:15px}
+#brand span{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+#panel{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(860px,calc(100vw - 28px));padding:14px 18px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);pointer-events:auto;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+button,select{font:inherit;font-size:12px;letter-spacing:.06em;color:var(--fg);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover,select:hover{background:rgba(255,255,255,.16)}
+button.on{background:var(--acc);color:#1a1208;border-color:transparent;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);min-width:84px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+#todl{font-size:12px;color:var(--fg);min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+#hint{position:absolute;right:28px;top:26px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#fps{position:absolute;right:28px;top:46px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+@media (max-width:640px){#hint{display:none}label{min-width:0}}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+<div id="loader"><div class="ring"></div><h1>MARINA BAY SANDS</h1><p id="lmsg">Generating Singapore</p></div>
+<div id="hud">
+  <div id="brand"><b>MARINA BAY SANDS</b><span>Singapore &middot; procedural WebGL &middot; no external assets</span></div>
+  <div id="hint">Drag orbit &middot; wheel zoom &middot; right-drag pan &middot; 1-6 views &middot; Space film &middot; P photo &middot; H hide UI</div>
+  <div id="fps"></div>
+  <div id="panel">
+    <div class="row" id="views"></div>
+    <div class="row"><label for="tod">Time of day</label><input type="range" id="tod" min="-18" max="60" step="0.1" value="7"><span id="todl"></span></div>
+    <div class="row between"><div class="row" id="moods"></div><div class="row"><button id="play">&#9654; Cinematic</button><button id="shot" title="Save a PNG (P)">Photo</button><select id="qual" aria-label="Quality"><option value="auto">Auto quality</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select><button id="hide">Hide UI</button></div></div>
+  </div>
+</div>
+<script>/*__BUNDLE__*/</script>
+</body></html>
