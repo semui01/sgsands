@@ -93,7 +93,7 @@ async function boot() {
     else if (e.key === ' ') { e.preventDefault(); toggleFilm(); }
     else if (e.key === 'h' || e.key === 'H') $('hud').classList.toggle('hidden');
     else if (e.key === 'p' || e.key === 'P') wantShot = true;
-    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+    else if (e.key === 'f' || e.key === 'F') { Promise.resolve(document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()).catch(() => {}); }
     else if (e.key === '[') setEl(clamp(+$('tod').value - 1.5, -18, 60)); else if (e.key === ']') setEl(clamp(+$('tod').value + 1.5, -18, 60));
   });
   function toggleFilm() {

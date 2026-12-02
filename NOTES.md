@@ -25,7 +25,7 @@ mbs (towers, skypark, pool), podium (podium, crystal pavilions), ground (land, r
 - `video/` score (numpy synth), cue export, assemble script, notes.  `tools/` stills + frame renderer.
 
 ## Rebuild
-- `npm install`  then  `node build.mjs src/main.js dist/final.html`  (copy to marina_bay_sands.html)
+- `npm install`  then  `npm run build:all`  (writes marina_bay_sands.html and the hosted index.html)
 - Frames: `node tools/render_video.mjs --out /tmp/frames --w 1920 --h 1080 --workers 3 --page dist/final.html`
 - Encode + score: `CRF=20 video/assemble.sh /tmp/frames marina_bay_sands_promo.mp4`
 - Viewer URL options: `?q=low|medium|high`; keys 1-6 views, Space = cinematic, [ ] time of day, P photo, H hide UI, F fullscreen.

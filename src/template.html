@@ -1,43 +1,57 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marina Bay Sands - Procedural 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marina Bay Sands 3D</title>
+<meta name="description" content="Interactive, fully procedural 3D recreation of Marina Bay Sands, Singapore. Orbit it, move the time of day from golden hour to night, or play the cinematic fly-through.">
+<meta name="theme-color" content="#05070b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='s'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%231b2547'/%3E%3Cstop%20offset='1'%20stop-color='%23d9774a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='t'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23ffd9a0'/%3E%3Cstop%20offset='1'%20stop-color='%23c9704a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='url(%23s)'/%3E%3Cpath%20d='M8%2046%20L14%2020%20L20%2046%20Z%20M26%2046%20L32%2020%20L38%2046%20Z%20M44%2046%20L50%2020%20L56%2046%20Z'%20fill='url(%23t)'/%3E%3Cpath%20d='M6%2017%20Q30%2010%2060%2015%20Q54%2021%2032%2021%20Q12%2021%206%2017%20Z'%20fill='%23f3efe8'/%3E%3Crect%20x='0'%20y='46'%20width='64'%20height='18'%20fill='%230b1226'%20opacity='.55'/%3E%3C/svg%3E">
+<!--__SITE_HEAD__-->
 <style>
-:root{--fg:#f3efe8;--mut:rgba(243,239,232,.62);--glass:rgba(14,17,24,.52);--line:rgba(255,255,255,.14);--acc:#ffb35c}
+:root{color-scheme:dark;--bg:#05070b;--fg:#f3efe8;--mut:rgba(243,239,232,.62);--glass:rgba(14,17,24,.52);--line:rgba(255,255,255,.14);--acc:#ffb35c}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#05070b;overflow:hidden;font-family:Inter,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;color:var(--fg)}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:Inter,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;color:var(--fg)}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#c:active{cursor:grabbing}
-#loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,#16202f 0%,#05070b 70%);transition:opacity .9s ease}
+#loader{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,#16202f 0%,#05070b 70%);transition:opacity .9s ease;text-align:center;padding:0 16px}
 #loader.done{opacity:0;pointer-events:none}
 #loader h1{font-weight:200;letter-spacing:.42em;font-size:clamp(20px,3.6vw,40px);margin:26px 0 8px;padding-left:.42em}
 #loader p{margin:0;color:var(--mut);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
 .ring{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:var(--acc);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation-duration:3s}}
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;transition:opacity .5s}
 #hud.hidden{opacity:0}
-#brand{position:absolute;left:28px;top:24px;display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+#brand{position:absolute;left:calc(28px + env(safe-area-inset-left,0px));top:calc(24px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:4px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
 #brand b{font-weight:300;letter-spacing:.34em;font-size:15px}
 #brand span{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-#panel{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(860px,calc(100vw - 28px));padding:14px 18px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);pointer-events:auto;display:flex;flex-direction:column;gap:10px}
+#filmlink{pointer-events:auto;align-self:flex-start;margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);text-decoration:none;border-bottom:1px solid rgba(255,179,92,.45);padding-bottom:1px}
+#filmlink:hover{border-bottom-color:var(--acc)}
+#panel{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(860px,calc(100vw - 32px));padding:14px 18px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);pointer-events:auto;display:flex;flex-direction:column;gap:10px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row.between{justify-content:space-between}
 button,select{font:inherit;font-size:12px;letter-spacing:.06em;color:var(--fg);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;transition:background .15s,border-color .15s}
 button:hover,select:hover{background:rgba(255,255,255,.16)}
 button.on{background:var(--acc);color:#1a1208;border-color:transparent;font-weight:600}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,#filmlink:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);min-width:84px}
 input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 #todl{font-size:12px;color:var(--fg);min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
-#hint{position:absolute;right:28px;top:26px;font-size:11px;letter-spacing:.1em;color:var(--mut);text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-#fps{position:absolute;right:28px;top:46px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
-@media (max-width:640px){#hint{display:none}label{min-width:0}}
+#hint{position:absolute;right:calc(28px + env(safe-area-inset-right,0px));top:calc(26px + env(safe-area-inset-top,0px));font-size:11px;letter-spacing:.1em;color:var(--mut);text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#fps{position:absolute;right:calc(28px + env(safe-area-inset-right,0px));top:calc(46px + env(safe-area-inset-top,0px));font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+#hint,#fps,#qual{display:none}label{min-width:0}
+#brand{left:calc(16px + env(safe-area-inset-left,0px))}
+#panel{padding:10px 12px;gap:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#views,#moods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+#views::-webkit-scrollbar,#moods::-webkit-scrollbar{display:none}
+#views button,#moods button{flex:0 0 auto}
+.row.between{gap:8px}#todl{min-width:0}}
 </style>
 </head><body>
 <canvas id="c"></canvas>
-<div id="loader"><div class="ring"></div><h1>MARINA BAY SANDS</h1><p id="lmsg">Generating Singapore</p></div>
+<div id="loader"><div class="ring"></div><h1>MARINA BAY SANDS</h1><p id="lmsg">Generating Singapore</p><noscript><p>This scene needs JavaScript and WebGL 2.</p></noscript></div>
 <div id="hud">
-  <div id="brand"><b>MARINA BAY SANDS</b><span>Singapore &middot; procedural WebGL &middot; no external assets</span></div>
+  <div id="brand"><b>MARINA BAY SANDS</b><span>Unofficial procedural recreation &middot; Singapore</span><!--__FILM_LINK__--></div>
   <div id="hint">Drag orbit &middot; wheel zoom &middot; right-drag pan &middot; 1-6 views &middot; Space film &middot; P photo &middot; H hide UI</div>
   <div id="fps"></div>
   <div id="panel">
@@ -47,4 +61,5 @@ input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
   </div>
 </div>
 <script>/*__BUNDLE__*/</script>
+<!--__SITE_BODY__-->
 </body></html>

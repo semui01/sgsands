@@ -4,9 +4,11 @@ A physically-based, fully procedural **three.js** recreation of Marina Bay Sands
 
 ![Poster](marina_bay_sands_poster.jpg)
 
+**Live web app: https://semui01.github.io/sgsands/** — installable on desktop and phone, and it keeps working offline after the first visit.
+
 ## Open the scene
 
-Open [`marina_bay_sands.html`](marina_bay_sands.html) in a recent desktop browser with WebGL 2 (about 750 KB; three.js is inlined, nothing is fetched from the network).
+Use the [live web app](https://semui01.github.io/sgsands/), or download [`marina_bay_sands.html`](marina_bay_sands.html) and open it in any recent browser with WebGL 2 (about 750 KB; three.js is inlined, nothing is fetched from the network). It adapts to phones: the controls become a compact bar and portrait screens zoom out to keep the resort in frame.
 
 | Input | Action |
 |---|---|
@@ -30,8 +32,10 @@ Three leaning A-frame towers with a procedural curtain-wall shader (per-pane ref
 
 ```bash
 npm install
-node build.mjs src/main.js dist/final.html        # bundles three.js + the scene into one HTML file
+npm run build:all     # marina_bay_sands.html (standalone) + index.html (hosted web app)
 ```
+
+`npm run build` writes only the standalone file, `npm run build:site` only `index.html`; `node build.mjs <entry> <out.html> [--dev] [--site]` is the underlying command.
 
 Render and encode the film (needs ffmpeg, Python 3 + numpy, and Playwright with Chromium: `npm i -D playwright && npx playwright install chromium`):
 
@@ -42,6 +46,12 @@ CRF=20 video/assemble.sh frames marina_bay_sands_promo.mp4
 
 Quick stills while developing: `node build.mjs src/test_world.js dist/test_world.html --dev`, then `node tools/shot.mjs dist/test_world.html out '[{"name":"a","el":7,"pos":[-950,16,-640],"look":[0,110,-20],"fov":30}]' 960 540`.
 
+## Hosting on GitHub Pages
+
+The repo is served by GitHub Pages from the `main` branch, root folder (Settings → Pages → *Deploy from a branch*). `index.html` is the hosted build: the same scene plus a web app manifest, icons, a service worker (network-first, so a new deploy shows up immediately; cached copy when offline), social-preview tags and a link to the film. `.nojekyll` keeps Pages from running Jekyll.
+
+To update the site: edit `src/`, run `npm run build:all`, commit the regenerated `index.html` and `marina_bay_sands.html`, and push. The icons come from `python3 tools/make_icons.py`.
+
 ## Layout
 
 | Path | Contents |
@@ -49,6 +59,8 @@ Quick stills while developing: `node build.mjs src/test_world.js dist/test_world
 | `src/` | scene modules: `atmos` (sky/fog/mood), `water`, `post`, `facade`, `mbs` (towers, SkyPark, pool), `podium`, `landmarks`, `gardens`, `city`, `life`, `director` (film), `main` (viewer UI) |
 | `tools/` | headless-Chromium stills, page check and frame renderer |
 | `video/` | score synthesis (`score.py`, `sound.py`), cue export, encode script |
+| `index.html`, `manifest.webmanifest`, `sw.js`, `icons/` | the hosted web app (built by `npm run build:site`) |
+| `marina_bay_sands.html` | the standalone single-file build |
 | `NOTES.md` | working notes and gotchas |
 
 ## Limitations

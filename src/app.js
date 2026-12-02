@@ -31,6 +31,9 @@ export class App {
     this.scene.fog = new THREE.FogExp2(0xffffff, 0.00001);
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.5, 40000);
     this.camera.layers.enable(1);
+    // Portrait screens: widen the vertical FOV (through zoom) so the resort still fits the narrow width.
+    { const cam = this.camera, proto = Object.getPrototypeOf(cam);
+      cam.updateProjectionMatrix = function () { const a = this.aspect; this.zoom = a < 1 ? Math.max(0.45, Math.min(1, a / 1.2)) : 1; proto.updateProjectionMatrix.call(this); }; }
     this.atm = new Atmosphere(renderer, this.scene);
     this.atm.envSize = this.q.env;
     this.refl = new PlanarReflection({ scale: this.q.refl });

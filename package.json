@@ -1,1 +1,16 @@
-{"name":"marina-bay-sands-procedural","version":"1.0.0","private":true,"type":"module","dependencies":{"esbuild":"^0.28.2","three":"^0.187.0"}}
+{
+  "name": "marina-bay-sands-procedural",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "scripts": {
+    "build": "node build.mjs src/main.js marina_bay_sands.html",
+    "build:site": "node build.mjs src/main.js index.html --site",
+    "build:all": "npm run build && npm run build:site",
+    "serve": "python3 -m http.server 8080"
+  }
+}
